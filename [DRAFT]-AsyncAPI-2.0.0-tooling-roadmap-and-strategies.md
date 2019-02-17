@@ -150,7 +150,7 @@ components:
       properties:
         channel:
           type: string
-          x-isSlackChannel: true # This adds an unsupported vendor-specific type.
+          x-format: slack-channel # This adds an unsupported vendor-specific format. Notice this field may be parsed by other specification extensions. E.g., x-format: twitter-handle.
 ```
 
 ###### Input
