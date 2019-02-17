@@ -103,7 +103,7 @@ A beautified version of the document in JSON Schema format.
 
 #### Schema parser
 
-This component must parse the schemas conforming to its type, e.g., JSON Schema Draft 04-07, Protobuf, Avro, OpenAPI schema, etc.
+This component must parse the schemas conforming to their type, e.g., JSON Schema Draft 04-07, Protobuf, Avro, OpenAPI schema, etc.
 
 ###### Input
 An AsyncAPI schema in YAML or JSON format.
@@ -150,7 +150,7 @@ components:
       properties:
         channel:
           type: string
-          x-format: slack-channel # This adds an unsupported vendor-specific format. Notice this field may be parsed by other specification extensions. E.g., x-format: twitter-handle.
+          x-format: slack-channel # This adds an unsupported vendor-specific format. Notice this field may be parsed by other specification extensions. E.g., a Twitter specification extension may add support for x-format: twitter-handle.
 ```
 
 ###### Input
