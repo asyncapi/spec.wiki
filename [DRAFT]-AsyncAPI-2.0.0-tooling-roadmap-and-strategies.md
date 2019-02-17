@@ -82,6 +82,80 @@ As you may have already noticed, there are three main tooling categories:
 
 By far, the one that will require more work is the "SDKs" one. Just the fact that we'll have to build all the possible combinations between languages, schema formats, and protocols, makes you quickly realize it's going to be a tedious task. Let's do a quick calculation here: 4 languages (Java, Node.js, Go, and .NET) x 4 schema formats (OpenAPI, JSON Schema Draft 04-07, Protobuf, and Avro) x 5 protocols (AMQP 0-9-1, AMQP 1.0, Kafka, MQTT, WebSockets) = 80 combinations! And I'm keeping the list of languages and protocols short on purpose.
 
-It's no secret we'll have to do ~some~a lot of automation here. But how do we automate all of this? There's the challenge! We're not going to build all of this at once, obviously. Instead we should follow an incremental approach where we can learn of every step and feed the process back with the learnings to keep improving it.
+It's no secret we'll have to do ~some~a lot of automation here. But how do we automate all of this? There's the challenge! We're not going to build all of this at once, obviously. Instead, we should follow an incremental approach where we can learn of every step and feed the process back with the learnings to keep improving it.
 
 ![](https://cdn.dribbble.com/users/377435/screenshots/1753131/redisflat_mvp.png "MVP by Kirill Shikhanov")
+
+## Technical proposal
+The way I see us succeeding is by creating a pluggable architecture and splitting the work into the following components or plugins.
+
+### Components
+
+#### High-level specification parser/validator
+
+This component is in charge of parsing/validating the standard specification. It does not go into details on how to parse schemas. It's sole purpose is to guarantee the AsyncAPI document has the correct structure and provide a beautified version of it.
+
+###### Input
+An AsyncAPI document in YAML or JSON format.
+
+###### Output
+A beautified version of the document in JSON Schema format.
+
+### Schema parser
+
+This component must parse the schemas conforming to its type, e.g., JSON Schema Draft 04-07, Protobuf, Avro, OpenAPI schema, etc.
+
+###### Input
+An AsyncAPI schema in YAML or JSON format.
+
+###### Output
+A beautified version of the schema in JSON Schema format.
+
+#### Protocol mappers
+A protocol mapper is a special type of specification extension. In version 2.0.0, protocol information will be contained in their own specification extension. For instance:
+
+```yaml
+...
+publish:
+  x-mqtt:
+    headers:
+      qos:
+        type: number
+        enum: [1,2]
+        description: Quality of Service. 0 is forbidden.
+    anyProtocolSpecificConfiguration: its value
+```
+
+Following the example above, the MQTT protocol mapper will use the `x-mqtt` object to serialize/deserialize a message to/from an MQTT binary message format.
+
+This component is not required on the Parser/Validator tool. It'll only be needed for SDKs to work.
+
+#### Specification extension parsers
+An AsyncAPI document may contain custom information provided in the form of [specification extensions](https://github.com/asyncapi/asyncapi/blob/master/versions/1.2.0/asyncapi.md#specificationExtensions). Therefore, a specification extension parser is the piece of software that understands, interprets, resolves, and validates the extension.
+
+###### Examples:
+
+```yaml
+info:
+  x-twitter: https://twitter.com/a-user
+```
+
+Or a more complex one:
+
+```yaml
+components:
+  schemas:
+    chatMessage:
+      type: object
+      properties:
+        channel:
+          type: string
+          x-isSlackChannel: true # This adds an unsupported vendor-specific type.
+```
+
+###### Input
+An AsyncAPI specification extension in YAML or JSON format.
+
+###### Output
+A resolved version of the specification extension in JSON Schema format.
+
