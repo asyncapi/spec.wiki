@@ -101,7 +101,7 @@ An AsyncAPI document in YAML or JSON format.
 ###### Output
 A beautified version of the document in JSON Schema format.
 
-### Schema parser
+#### Schema parser
 
 This component must parse the schemas conforming to its type, e.g., JSON Schema Draft 04-07, Protobuf, Avro, OpenAPI schema, etc.
 
